@@ -8,17 +8,13 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
-public class GetDocumentsUseCase {
+public class GetAllDocumentsUseCase {
   private final DocumentRepository documentRepository;
   private final DocumentStorageRepository documentStorageRepository;
 
   public List<Response> execute() {
     return documentRepository.loadAll().stream()
-        .map(
-            document -> {
-              InputStream content = documentStorageRepository.load(document);
-              return new Response(document, content);
-            })
+        .map(document -> new Response(document, documentStorageRepository.load(document)))
         .toList();
   }
 

@@ -1,6 +1,13 @@
 package cm.klg.media.adapter.persistence.jpa.outbound;
 
+import cm.klg.common.base.domain.CreatedAt;
 import cm.klg.media.domain.document.Document;
+import cm.klg.media.domain.document.DocumentId;
+import cm.klg.media.domain.document.DocumentName;
+import cm.klg.media.domain.document.DocumentSize;
+import cm.klg.media.domain.document.DocumentStatus;
+import cm.klg.media.domain.document.DocumentType;
+import cm.klg.media.domain.document.DocumentVisibility;
 import org.jspecify.annotations.NonNull;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.InjectionStrategy;
@@ -25,15 +32,16 @@ public interface JpaMapper {
   @Mapping(target = "createdAt", source = "createdAt.value")
   DocumentJpa toDocumentJpa(Document document);
 
-  @BeanMapping(ignoreByDefault = true)
-  @Mapping(target = "id.value", source = "id")
-  @Mapping(target = "name.value", source = "name")
-  @Mapping(target = "size.value", source = "size")
-  @Mapping(target = "status", source = "status")
-  @Mapping(target = "visibility", source = "visibility")
-  @Mapping(target = "type", source = "type")
-  @Mapping(target = "createdAt.value", source = "createdAt")
-  Document toDocumentDomain(DocumentJpa jpa);
+  default Document toDocumentDomain(DocumentJpa jpa) {
+    return new Document(
+        DocumentId.from(jpa.getId()),
+        DocumentName.from(jpa.getName()),
+        DocumentSize.from(jpa.getSize()),
+        DocumentVisibility.valueOf(jpa.getVisibility()),
+        DocumentType.valueOf(jpa.getType()),
+        DocumentStatus.valueOf(jpa.getStatus()),
+        CreatedAt.from(jpa.getCreatedAt()));
+  }
 
   @BeanMapping(ignoreByDefault = true)
   @Mapping(target = "id", source = "id.value")

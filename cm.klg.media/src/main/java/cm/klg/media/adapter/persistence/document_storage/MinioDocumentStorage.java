@@ -16,9 +16,13 @@ import java.io.InputStream;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RequiredArgsConstructor
 public class MinioDocumentStorage implements DocumentStorageRepository {
+  private static final Logger LOGGER = LoggerFactory.getLogger(MinioDocumentStorage.class);
+
   private final io.minio.MinioClient minioClient;
   private final DocumentStorageConfigurations configurations;
 
@@ -61,8 +65,12 @@ public class MinioDocumentStorage implements DocumentStorageRepository {
         | IOException
         | NoSuchAlgorithmException
         | ErrorResponseException
-        | InvalidKeyException _) {
-      throw new FailToStoreDocumentException();
+        | InvalidKeyException exception) {
+      LOGGER.error(
+          "Failed to store document in MinIO bucket '{}'",
+          configurations.getS3BucketName(),
+          exception);
+      throw new FailToStoreDocumentException(exception);
     }
   }
 }

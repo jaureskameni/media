@@ -9,8 +9,9 @@ import cm.klg.media.application.outbound.DocumentRepository;
 import cm.klg.media.application.outbound.DocumentStorageRepository;
 import cm.klg.media.application.usecase.CreateNewDocumentUseCase;
 import cm.klg.media.application.usecase.DeleteDocumentUseCase;
+import cm.klg.media.application.usecase.GetAllDocumentsUseCase;
 import cm.klg.media.application.usecase.GetDocumentUseCase;
-import cm.klg.media.application.usecase.GetDocumentsUseCase;
+import cm.klg.media.application.usecase.GetPublicDocumentUseCase;
 import cm.klg.media.domain.document.DocumentSizePolicy;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -49,9 +50,15 @@ public class MediaBeans implements TransactionBeansProvider {
   }
 
   @Bean
-  public GetDocumentsUseCase getDocumentsUseCase(
+  public GetPublicDocumentUseCase getPublicDocumentUseCase(
       DocumentRepository documentRepository, DocumentStorageRepository documentStorageRepository) {
-    return new GetDocumentsUseCase(documentRepository, documentStorageRepository);
+    return new GetPublicDocumentUseCase(documentRepository, documentStorageRepository);
+  }
+
+  @Bean
+  public GetAllDocumentsUseCase getAllDocumentsUseCase(
+      DocumentRepository documentRepository, DocumentStorageRepository documentStorageRepository) {
+    return new GetAllDocumentsUseCase(documentRepository, documentStorageRepository);
   }
 
   @Bean

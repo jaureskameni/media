@@ -9,8 +9,8 @@ import static org.mockito.Mockito.when;
 import cm.klg.common.base.transaction.UseCaseExecutor;
 import cm.klg.generated.map.adapter.rest.inbound.dto.CreationResponseDTO;
 import cm.klg.generated.map.adapter.rest.inbound.dto.DocumentDTO;
+import cm.klg.media.application.usecase.GetAllDocumentsUseCase;
 import cm.klg.media.application.usecase.GetDocumentUseCase;
-import cm.klg.media.application.usecase.GetDocumentsUseCase;
 import cm.klg.media.domain.document.Document;
 import cm.klg.media.domain.document.DocumentId;
 import cm.klg.media.domain.document.DocumentName;
@@ -95,7 +95,7 @@ class DocumentControllerTest {
             DocumentVisibility.PUBLIC,
             DocumentType.IMAGE_JPEG);
     var content = new ByteArrayInputStream("content".getBytes());
-    var response = new GetDocumentsUseCase.Response(document, content);
+    var response = new GetAllDocumentsUseCase.Response(document, content);
     var responses = List.of(response);
     var documentDTO = new DocumentDTO().name("photo.jpg");
 
