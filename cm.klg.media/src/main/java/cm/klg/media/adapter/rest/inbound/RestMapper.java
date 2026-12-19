@@ -4,8 +4,9 @@ import cm.klg.generated.map.adapter.rest.inbound.dto.DocumentDTO;
 import cm.klg.generated.map.adapter.rest.inbound.dto.DocumentTypeDTO;
 import cm.klg.generated.map.adapter.rest.inbound.dto.DocumentVisibilityDTO;
 import cm.klg.media.application.usecase.CreateNewDocumentUseCase;
+import cm.klg.media.application.usecase.GetAllDocumentsUseCase;
 import cm.klg.media.application.usecase.GetDocumentUseCase;
-import cm.klg.media.application.usecase.GetDocumentsUseCase;
+import cm.klg.media.application.usecase.GetPublicDocumentUseCase;
 import cm.klg.media.domain.document.Document;
 import cm.klg.media.domain.document.DocumentName;
 import cm.klg.media.domain.document.DocumentNameCannotBeBlankException;
@@ -18,6 +19,8 @@ import java.math.BigDecimal;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
 import org.springframework.web.multipart.MultipartFile;
 
 @Mapper(
@@ -48,8 +51,16 @@ public interface RestMapper {
     return toDocumentDTO(response.metadata(), response.content());
   }
 
-  default DocumentDTO toDocumentDTO(GetDocumentsUseCase.Response response) {
+  default DocumentDTO toDocumentDTO(GetAllDocumentsUseCase.Response response) {
     return toDocumentDTO(response.metadata(), response.content());
+  }
+
+  default Resource toPublicDocumentResource(GetPublicDocumentUseCase.Response response) {
+    try (var content = response.content()) {
+      return new ByteArrayResource(content.readAllBytes());
+    } catch (IOException _) {
+      throw new CannotReadDocumentException();
+    }
   }
 
   private static DocumentDTO toDocumentDTO(Document metadata, InputStream content) {

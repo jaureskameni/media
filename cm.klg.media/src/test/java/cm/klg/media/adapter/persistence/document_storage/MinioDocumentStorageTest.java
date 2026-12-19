@@ -65,6 +65,7 @@ class MinioDocumentStorageTest {
         .putObject(any(PutObjectArgs.class));
 
     assertThatThrownBy(() -> objectUnderTest.store(document, file))
-        .isInstanceOf(FailToStoreDocumentException.class);
+        .isInstanceOf(FailToStoreDocumentException.class)
+        .hasCauseInstanceOf(java.io.IOException.class);
   }
 }

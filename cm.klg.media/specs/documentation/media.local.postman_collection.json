@@ -1,0 +1,187 @@
+{
+  "info": {
+    "name": "Z-Link · Media API (local)",
+    "description": "Collection alignée sur specs/openapi/inbound/main.yml. Service local: http://localhost:8088 (server.port dans application.yaml). Renseignez accessToken avec un JWT valide. Pour l'upload, sélectionnez un fichier dans le champ file du formulaire multipart.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8088",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Documents",
+      "item": [
+        {
+          "name": "Créer un document [POST /documents]",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/documents?type={{documentType}}&visibility={{visibility}}",
+            "description": "Envoie un fichier via multipart/form-data. Dans l'onglet Body, sélectionnez form-data et choisissez le fichier pour le champ file. Ne définissez pas manuellement Content-Type : Postman doit ajouter la boundary.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Réponse HTTP attendue\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.newId) pm.environment.set(\"documentId\", body.newId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lister les documents [GET /documents]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/documents",
+            "description": "Récupère les métadonnées des documents.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Réponse HTTP attendue\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulter un document [GET /documents/{documentId}]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/documents/{{documentId}}",
+            "description": "Récupère les métadonnées et le contenu du document. Le contenu est encodé en base64 dans la réponse JSON.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Réponse HTTP attendue\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulter le contenu public [GET /documents/{documentId}/public]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/documents/{{documentId}}/public",
+            "description": "Récupère le contenu binaire d'un document actif marqué PUBLIC. Aucun token n'est requis. Les documents PRIVATE ou marqués pour suppression renvoient 404.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Réponse HTTP attendue\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Le contenu est une image\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.match(/^image\\//); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Marquer un document pour suppression [DELETE /documents/{documentId}]",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/documents/{{documentId}}",
+            "description": "Marque le document pour suppression différée. Aucun corps.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Réponse HTTP attendue\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

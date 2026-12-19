@@ -5,15 +5,40 @@ info:
   description: "API for managing media fichier"
   version: "0.0.1-SNAPSHOT"
 paths:
+  /documents/{documentId}/public:
+    get:
+      tags:
+      - "Document"
+      summary: "Get public document content"
+      description: "Retrieve document content without authentication when its visibility\
+        \ is PUBLIC"
+      operationId: "getPublicDocumentContent"
+      parameters:
+      - name: "documentId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      responses:
+        "200":
+          description: "Public document content"
+          content:
+            application/octet-stream:
+              schema:
+                type: "string"
+                format: "binary"
+        "404":
+          description: "MEDIA_404_001"
   /documents:
     post:
       tags:
       - "Document"
-      security:
-      - bearerAuth: []
       summary: "Create a document"
       description: "Upload a document and store its metadata"
       operationId: "createDocument"
+      security:
+      - bearerAuth: []
       parameters:
       - name: "type"
         in: "query"
@@ -49,11 +74,11 @@ paths:
     get:
       tags:
       - "Document"
-      security:
-      - bearerAuth: []
       summary: "Get all documents"
       description: "Retrieve all document metadata"
       operationId: "getAllDocuments"
+      security:
+      - bearerAuth: []
       responses:
         "200":
           description: "Documents successfully retrieved"
@@ -69,11 +94,11 @@ paths:
     get:
       tags:
       - "Document"
-      security:
-      - bearerAuth: []
       summary: "Get document with content"
       description: "Retrieve document metadata and actual file content (base64-encoded)"
       operationId: "getDocumentById"
+      security:
+      - bearerAuth: []
       parameters:
       - name: "documentId"
         in: "path"
@@ -95,12 +120,12 @@ paths:
     delete:
       tags:
       - "Document"
-      security:
-      - bearerAuth: []
       summary: "Mark document for deletion"
       description: "Soft delete document. Actual deletion is performed later by a\
         \ scheduler."
       operationId: "markAsDelete"
+      security:
+      - bearerAuth: []
       parameters:
       - name: "documentId"
         in: "path"
